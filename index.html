@@ -581,10 +581,13 @@
                     </div>
                 </div>
 
-                <!-- [US4-005] 音量同步开关 -->
+                <!-- 同步设置卡片 -->
                 <div class="card">
-                    <div class="flex justify-between items-center">
-                        <div>
+                    <h2 style="margin-bottom: var(--spacing-md);">同步设置</h2>
+
+                    <!-- [US4-005] 音量同步开关 -->
+                    <div class="flex justify-between items-center" style="margin-bottom: var(--spacing-md);">
+                        <div style="flex: 1;">
                             <h3 style="margin: 0; font-size: var(--font-size-base);">音量同步</h3>
                             <p class="text-secondary" style="margin: var(--spacing-xs) 0 0 0; font-size: var(--font-size-sm);">
                                 开启后，调节一侧音量将同步调节另一侧
@@ -592,6 +595,20 @@
                         </div>
                         <label class="switch">
                             <input type="checkbox" id="volumeSyncToggle" onchange="toggleVolumeSync(this.checked)">
+                            <span class="slider-toggle"></span>
+                        </label>
+                    </div>
+
+                    <!-- 音效模式同步开关 -->
+                    <div class="flex justify-between items-center">
+                        <div style="flex: 1;">
+                            <h3 style="margin: 0; font-size: var(--font-size-base);">模式同步</h3>
+                            <p class="text-secondary" style="margin: var(--spacing-xs) 0 0 0; font-size: var(--font-size-sm);">
+                                开启后，切换一侧模式将同步切换另一侧
+                            </p>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" id="modeSyncToggle" onchange="toggleModeSync(this.checked)">
                             <span class="slider-toggle"></span>
                         </label>
                     </div>
@@ -750,7 +767,8 @@
                 activeTab: 'control',
                 findingDevice: null,  // 正在查找的设备: null | 'left' | 'right'
                 notification: null,   // 当前通知: { type, message, duration }
-                volumeSync: false     // [US4-005] 音量同步开关：是否同时调节左右耳音量
+                volumeSync: false,    // [US4-005] 音量同步开关：是否同时调节左右耳音量
+                modeSync: false       // 音效模式同步开关：是否同时切换左右耳音效模式
             }
         };
 
@@ -881,7 +899,8 @@
                     activeTab: 'control',
                     findingDevice: null,
                     notification: null,
-                    volumeSync: false  // [US4-005] 音量同步开关默认关闭
+                    volumeSync: false,  // [US4-005] 音量同步开关默认关闭
+                    modeSync: false     // 音效模式同步开关默认关闭
                 };
 
                 return appState;
@@ -1239,7 +1258,7 @@
 
         /* ==================== [FOUND-010] UI 渲染函数和事件处理 ==================== */
 
-        // 音效模式切换（US1-003）
+        // 音效模式切换（US1-003 + 模式同步优化）
         function toggleMode(side) {
             const device = side === 'left' ? appState.leftEarphone : appState.rightEarphone;
 
@@ -1256,6 +1275,23 @@
             renderMode(side);
 
             console.log(`${side === 'left' ? '左' : '右'}耳模式切换为: ${AUDIO_MODES[nextMode].name}`);
+
+            // 如果开启模式同步，同步切换另一侧模式
+            if (appState.ui.modeSync) {
+                const otherSide = side === 'left' ? 'right' : 'left';
+                const otherEarphone = side === 'left' ? appState.rightEarphone : appState.leftEarphone;
+
+                // 只有另一侧已连接才同步
+                if (otherEarphone.connected) {
+                    // 更新另一侧模式
+                    updateState(`${otherSide}Earphone.mode`, nextMode);
+
+                    // 更新另一侧UI
+                    renderMode(otherSide);
+
+                    console.log(`✓ 模式已同步：${side} → ${otherSide} (${AUDIO_MODES[nextMode].name})`);
+                }
+            }
         }
 
         // 渲染模式显示
@@ -1341,6 +1377,23 @@
                 }
 
                 console.log(`✓ 已将右耳音量同步为左耳音量: ${leftVolume}%`);
+            }
+        }
+
+        // 切换音效模式同步开关
+        function toggleModeSync(checked) {
+            updateState('ui.modeSync', checked);
+            console.log(`✓ 模式同步开关: ${checked ? '开启' : '关闭'}`);
+
+            // 如果开启同步，将右耳模式同步到左耳
+            if (checked && appState.leftEarphone.connected && appState.rightEarphone.connected) {
+                const leftMode = appState.leftEarphone.mode;
+                updateState('rightEarphone.mode', leftMode);
+
+                // 更新右耳UI显示
+                renderMode('right');
+
+                console.log(`✓ 已将右耳模式同步为左耳模式: ${AUDIO_MODES[leftMode].name}`);
             }
         }
 
