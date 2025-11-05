@@ -31,7 +31,33 @@
 
 *GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
 
-[Gates determined based on constitution file]
+**Reference**: `.specify/memory/constitution.md`
+
+### ✅ Core Principles Compliance
+
+- [ ] **I. 受众导向**: 文档面向新人编写，无未解释术语
+- [ ] **II. 简洁表达**: 每段≤5行，句子≤30字
+- [ ] **III. 术语友好**: 专业词首次出现有白话释义
+- [ ] **IV. 完整需求**: 每个需求包含"是什么/为什么/怎么验收"
+- [ ] **V. 拒绝空话**: 无"全面提升"等无证据描述
+- [ ] **VI. 中文优先**: 文档和注释使用中文
+
+### ✅ Output Standards Compliance
+
+- [ ] **上下文摘要**: spec.md 包含《上下文摘要》章节
+- [ ] **澄清清单**: 不确定需求已产出澄清清单
+- [ ] **表格规范**: 所有表格使用 Markdown 格式
+
+### ✅ Product Governance Compliance
+
+- [ ] **流程优化**: 核心流程≤3步，每增加一步有说明
+- [ ] **隐私与安全** ⚠️【不可协商】:
+  - [ ] 通过隐私影响评估
+  - [ ] 敏感数据加密存储/传输
+  - [ ] 提供数据删除和导出功能
+  - [ ] 第三方SDK合规性检查
+
+**Complexity Justification**: [如有违反宪章的设计，在下方表格说明理由]
 
 ## Project Structure
 

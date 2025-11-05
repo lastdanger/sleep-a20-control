@@ -1,9 +1,28 @@
 # Feature Specification: [FEATURE NAME]
 
-**Feature Branch**: `[###-feature-name]`  
-**Created**: [DATE]  
-**Status**: Draft  
+**Feature Branch**: `[###-feature-name]`
+**Created**: [DATE]
+**Status**: Draft
 **Input**: User description: "$ARGUMENTS"
+
+## 上下文摘要 *(mandatory)*
+
+<!--
+  ACTION REQUIRED: Fill in the context summary following constitution requirements.
+  This section helps new team members quickly understand the project background.
+  Reference: Constitution I. Audience-First & Output Standards > Context Summary
+-->
+
+**功能目标**: [一句话说明功能目标，不超过30字]
+
+**核心用户场景**:
+- [场景1：简短描述]
+- [场景2：简短描述]
+- [场景3：简短描述（如有）]
+
+**关键技术约束**: [如：纯前端实现/需离线支持/响应式设计 或 无]
+
+**外部依赖**: [如：蓝牙API/第三方SDK 或 无]
 
 ## User Scenarios & Testing *(mandatory)*
 

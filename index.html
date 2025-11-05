@@ -1,0 +1,1852 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Soundcore Sleep A20 睡眠耳机控制界面原型">
+    <meta name="author" content="Sleep A20 Team">
+    <title>Sleep A20 耳机控制</title>
+
+    <style>
+        /* ==================== [FOUND-007] CSS 重置和全局样式 ==================== */
+
+        /* CSS 变量定义（主题配置） */
+        :root {
+            /* 主题颜色 */
+            --primary-color: #4A90E2;
+            --primary-hover: #357ABD;
+            --secondary-color: #5CB85C;
+            --danger-color: #FF6B6B;
+            --warning-color: #FFA726;
+            --info-color: #29B6F6;
+
+            /* 音效模式颜色 */
+            --mode-normal: #757575;
+            --mode-anc: #4A90E2;
+            --mode-transparent: #5CB85C;
+
+            /* 电量颜色 */
+            --battery-high: #5CB85C;
+            --battery-medium: #FFA726;
+            --battery-low: #FF6B6B;
+            --battery-critical: #E53935;
+
+            /* 背景和表面 */
+            --bg-primary: #FFFFFF;
+            --bg-secondary: #F5F5F5;
+            --bg-tertiary: #EEEEEE;
+            --surface-elevated: #FFFFFF;
+
+            /* 文本颜色 */
+            --text-primary: #212121;
+            --text-secondary: #757575;
+            --text-disabled: #BDBDBD;
+            --text-inverse: #FFFFFF;
+
+            /* 边框 */
+            --border-color: #E0E0E0;
+            --border-radius: 8px;
+            --border-radius-sm: 4px;
+            --border-radius-lg: 12px;
+
+            /* 间距 */
+            --spacing-xs: 4px;
+            --spacing-sm: 8px;
+            --spacing-md: 16px;
+            --spacing-lg: 24px;
+            --spacing-xl: 32px;
+
+            /* 阴影 */
+            --shadow-sm: 0 1px 3px rgba(0,0,0,0.12);
+            --shadow-md: 0 4px 6px rgba(0,0,0,0.1);
+            --shadow-lg: 0 8px 16px rgba(0,0,0,0.15);
+
+            /* 过渡动画 */
+            --transition-fast: 150ms ease-in-out;
+            --transition-normal: 200ms ease-in-out;
+            --transition-slow: 300ms ease-in-out;
+
+            /* 字体 */
+            --font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Helvetica Neue', Arial, sans-serif;
+            --font-size-sm: 12px;
+            --font-size-base: 14px;
+            --font-size-md: 16px;
+            --font-size-lg: 18px;
+            --font-size-xl: 24px;
+
+            /* 触控目标最小尺寸（iOS HIG标准） */
+            --touch-target-min: 44px;
+        }
+
+        /* CSS 重置 */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            font-size: 16px;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        body {
+            font-family: var(--font-family);
+            font-size: var(--font-size-base);
+            line-height: 1.5;
+            color: var(--text-primary);
+            background-color: var(--bg-secondary);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* ==================== [FOUND-008] 响应式布局框架 ==================== */
+
+        /* 主容器（移动端优先 - Flexbox单列布局） */
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: var(--spacing-md);
+            display: flex;
+            flex-direction: column;
+            gap: var(--spacing-md);
+        }
+
+        /* 平板及以上：Grid双列布局（≥768px） */
+        @media (min-width: 768px) {
+            .container {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: var(--spacing-lg);
+                padding: var(--spacing-lg);
+            }
+        }
+
+        /* 桌面端优化（≥1024px） */
+        @media (min-width: 1024px) {
+            .container {
+                gap: var(--spacing-xl);
+                padding: var(--spacing-xl);
+            }
+        }
+
+        /* ==================== 通用组件样式 ==================== */
+
+        /* 卡片 */
+        .card {
+            background: var(--surface-elevated);
+            border-radius: var(--border-radius);
+            padding: var(--spacing-lg);
+            box-shadow: var(--shadow-sm);
+            transition: box-shadow var(--transition-normal);
+        }
+
+        .card:hover {
+            box-shadow: var(--shadow-md);
+        }
+
+        /* 按钮基础样式 */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: var(--spacing-sm);
+            min-height: var(--touch-target-min);
+            min-width: var(--touch-target-min);
+            padding: var(--spacing-sm) var(--spacing-md);
+            border: none;
+            border-radius: var(--border-radius);
+            font-size: var(--font-size-base);
+            font-weight: 500;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        /* 按钮变体 */
+        .btn-primary {
+            background: var(--primary-color);
+            color: var(--text-inverse);
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background: var(--primary-hover);
+        }
+
+        .btn-secondary {
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
+        }
+
+        .btn-secondary:hover:not(:disabled) {
+            background: var(--border-color);
+        }
+
+        .btn-danger {
+            background: var(--danger-color);
+            color: var(--text-inverse);
+        }
+
+        /* 滑块（音量/电量） */
+        .slider {
+            width: 100%;
+            height: 8px;
+            border-radius: 4px;
+            background: var(--bg-tertiary);
+            outline: none;
+            -webkit-appearance: none;
+            appearance: none;
+        }
+
+        .slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: var(--primary-color);
+            cursor: pointer;
+            transition: transform var(--transition-fast);
+        }
+
+        .slider::-webkit-slider-thumb:hover {
+            transform: scale(1.2);
+        }
+
+        .slider::-moz-range-thumb {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: var(--primary-color);
+            cursor: pointer;
+            border: none;
+        }
+
+        /* [US4-005] Toggle 开关 */
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 48px;
+            height: 26px;
+        }
+
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider-toggle {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: var(--bg-tertiary);
+            transition: var(--transition-fast);
+            border-radius: 26px;
+        }
+
+        .slider-toggle:before {
+            position: absolute;
+            content: "";
+            height: 20px;
+            width: 20px;
+            left: 3px;
+            bottom: 3px;
+            background-color: white;
+            transition: var(--transition-fast);
+            border-radius: 50%;
+        }
+
+        .switch input:checked + .slider-toggle {
+            background-color: var(--primary-color);
+        }
+
+        .switch input:checked + .slider-toggle:before {
+            transform: translateX(22px);
+        }
+
+        .switch input:disabled + .slider-toggle {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* 标签 */
+        .label {
+            font-size: var(--font-size-sm);
+            color: var(--text-secondary);
+            font-weight: 500;
+            margin-bottom: var(--spacing-xs);
+            display: block;
+        }
+
+        /* 徽章（Badge） */
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            padding: var(--spacing-xs) var(--spacing-sm);
+            border-radius: var(--border-radius-sm);
+            font-size: var(--font-size-sm);
+            font-weight: 600;
+        }
+
+        .badge-success {
+            background: rgba(92, 184, 92, 0.1);
+            color: var(--secondary-color);
+        }
+
+        .badge-warning {
+            background: rgba(255, 167, 38, 0.1);
+            color: var(--warning-color);
+        }
+
+        .badge-danger {
+            background: rgba(255, 107, 107, 0.1);
+            color: var(--danger-color);
+        }
+
+        /* 通知条 */
+        .notification-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            padding: var(--spacing-md);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: var(--spacing-md);
+            z-index: 1000;
+            animation: slideDown var(--transition-normal);
+        }
+
+        @keyframes slideDown {
+            from {
+                transform: translateY(-100%);
+            }
+            to {
+                transform: translateY(0);
+            }
+        }
+
+        .notification-bar.warning {
+            background: var(--warning-color);
+            color: var(--text-inverse);
+        }
+
+        .notification-bar.error {
+            background: var(--danger-color);
+            color: var(--text-inverse);
+        }
+
+        .notification-bar.info {
+            background: var(--info-color);
+            color: var(--text-inverse);
+        }
+
+        /* 脉冲动画（查找设备时使用） */
+        @keyframes pulse {
+            0%, 100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+            50% {
+                opacity: 0.7;
+                transform: scale(1.05);
+            }
+        }
+
+        .pulse {
+            animation: pulse 1.5s ease-in-out infinite;
+        }
+
+        /* 加载旋转动画 */
+        @keyframes spin {
+            from {
+                transform: rotate(0deg);
+            }
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .spinning {
+            animation: spin 1s linear infinite;
+        }
+
+        /* 工具类 */
+        .flex {
+            display: flex;
+        }
+
+        .flex-col {
+            flex-direction: column;
+        }
+
+        .items-center {
+            align-items: center;
+        }
+
+        .justify-between {
+            justify-content: space-between;
+        }
+
+        .gap-sm {
+            gap: var(--spacing-sm);
+        }
+
+        .gap-md {
+            gap: var(--spacing-md);
+        }
+
+        .gap-lg {
+            gap: var(--spacing-lg);
+        }
+
+        .text-center {
+            text-align: center;
+        }
+
+        .text-secondary {
+            color: var(--text-secondary);
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* 响应式工具类 */
+        @media (max-width: 767px) {
+            .hide-mobile {
+                display: none !important;
+            }
+        }
+
+        @media (min-width: 768px) {
+            .hide-desktop {
+                display: none !important;
+            }
+        }
+
+        /* [POLISH-004] 页面加载动画和骨架屏 */
+        #loadingScreen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--background);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+            transition: opacity 0.3s ease-in-out;
+        }
+
+        #loadingScreen.fade-out {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 4px solid var(--border-color);
+            border-top-color: var(--primary-color);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .loading-text {
+            margin-top: var(--spacing-lg);
+            color: var(--text-secondary);
+            font-size: var(--font-size-base);
+        }
+
+    </style>
+</head>
+<body>
+    <!-- [POLISH-004] 页面加载动画 -->
+    <div id="loadingScreen">
+        <div class="spinner"></div>
+        <div class="loading-text">正在加载 Sleep A20 控制界面...</div>
+    </div>
+
+    <!-- ==================== [FOUND-009] 基础 HTML 结构 ==================== -->
+
+    <!-- 电量差异警告条（FR-017） -->
+    <div id="batteryWarning" class="notification-bar warning hidden">
+        <span id="batteryWarningText">左右耳电量差异较大，建议检查充电或使用习惯</span>
+        <button class="btn btn-secondary" onclick="dismissBatteryWarning()" style="min-width: auto;">关闭</button>
+    </div>
+
+    <div id="app">
+        <!-- 页面标题 -->
+        <header style="text-align: center; padding: var(--spacing-xl) var(--spacing-md);">
+            <h1 style="font-size: var(--font-size-xl); margin-bottom: var(--spacing-sm);">
+                Sleep A20 耳机控制
+            </h1>
+            <p class="text-secondary">Soundcore 睡眠耳机交互原型</p>
+        </header>
+
+        <!-- 主内容区域（响应式Grid布局） -->
+        <main class="container">
+
+            <!-- 左侧：耳机状态和控制 -->
+            <section id="earphoneSection" class="flex flex-col gap-md">
+
+                <!-- 左耳机控制卡片 -->
+                <div class="card">
+                    <h2 style="margin-bottom: var(--spacing-md); display: flex; align-items: center; gap: var(--spacing-sm);">
+                        <span>左耳机</span>
+                        <span id="leftStatus" class="badge badge-success">已连接</span>
+                    </h2>
+
+                    <!-- 电量显示 -->
+                    <div class="flex items-center justify-between" style="margin-bottom: var(--spacing-md);">
+                        <span class="label">电量</span>
+                        <span id="leftBattery" style="font-size: var(--font-size-lg); font-weight: 600;">85%</span>
+                    </div>
+
+                    <!-- 音效模式 -->
+                    <div style="margin-bottom: var(--spacing-md);">
+                        <span class="label">音效模式</span>
+                        <button id="leftModeBtn" class="btn btn-secondary" style="width: 100%;" onclick="toggleMode('left')">
+                            <span id="leftModeText">普通模式</span>
+                        </button>
+                    </div>
+
+                    <!-- 音量控制 -->
+                    <div>
+                        <div class="flex justify-between" style="margin-bottom: var(--spacing-xs);">
+                            <span class="label">音量</span>
+                            <span id="leftVolumeValue" style="font-size: var(--font-size-sm); font-weight: 600;">70%</span>
+                        </div>
+                        <input type="range" id="leftVolume" class="slider" min="0" max="100" step="5" value="70"
+                               oninput="updateVolume('left', this.value)">
+                    </div>
+                </div>
+
+                <!-- 右耳机控制卡片 -->
+                <div class="card">
+                    <h2 style="margin-bottom: var(--spacing-md); display: flex; align-items: center; gap: var(--spacing-sm);">
+                        <span>右耳机</span>
+                        <span id="rightStatus" class="badge badge-success">已连接</span>
+                    </h2>
+
+                    <!-- 电量显示 -->
+                    <div class="flex items-center justify-between" style="margin-bottom: var(--spacing-md);">
+                        <span class="label">电量</span>
+                        <span id="rightBattery" style="font-size: var(--font-size-lg); font-weight: 600;">82%</span>
+                    </div>
+
+                    <!-- 音效模式 -->
+                    <div style="margin-bottom: var(--spacing-md);">
+                        <span class="label">音效模式</span>
+                        <button id="rightModeBtn" class="btn btn-secondary" style="width: 100%;" onclick="toggleMode('right')">
+                            <span id="rightModeText">普通模式</span>
+                        </button>
+                    </div>
+
+                    <!-- 音量控制 -->
+                    <div>
+                        <div class="flex justify-between" style="margin-bottom: var(--spacing-xs);">
+                            <span class="label">音量</span>
+                            <span id="rightVolumeValue" style="font-size: var(--font-size-sm); font-weight: 600;">70%</span>
+                        </div>
+                        <input type="range" id="rightVolume" class="slider" min="0" max="100" step="5" value="70"
+                               oninput="updateVolume('right', this.value)">
+                    </div>
+                </div>
+
+                <!-- [US4-005] 音量同步开关 -->
+                <div class="card">
+                    <div class="flex justify-between items-center">
+                        <div>
+                            <h3 style="margin: 0; font-size: var(--font-size-base);">音量同步</h3>
+                            <p class="text-secondary" style="margin: var(--spacing-xs) 0 0 0; font-size: var(--font-size-sm);">
+                                开启后，调节一侧音量将同步调节另一侧
+                            </p>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" id="volumeSyncToggle" onchange="toggleVolumeSync(this.checked)">
+                            <span class="slider-toggle"></span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- 耳机查找 -->
+                <div class="card">
+                    <h2 style="margin-bottom: var(--spacing-md);">查找耳机</h2>
+                    <div class="flex gap-md">
+                        <button id="findLeftBtn" class="btn btn-primary" style="flex: 1;" onclick="findDevice('left')">
+                            查找左耳
+                        </button>
+                        <button id="findRightBtn" class="btn btn-primary" style="flex: 1;" onclick="findDevice('right')">
+                            查找右耳
+                        </button>
+                    </div>
+                    <p id="findingStatus" class="text-secondary text-center hidden" style="margin-top: var(--spacing-sm); font-size: var(--font-size-sm);">
+                        正在查找...
+                    </p>
+                </div>
+
+            </section>
+
+            <!-- 右侧：白噪音控制 -->
+            <section id="whiteNoiseSection" class="flex flex-col gap-md">
+
+                <!-- 白噪音分类 -->
+                <div class="card">
+                    <h2 style="margin-bottom: var(--spacing-md);">白噪音</h2>
+
+                    <!-- 分类标签（US3-002） -->
+                    <div class="flex gap-sm" style="margin-bottom: var(--spacing-md); flex-wrap: wrap;">
+                        <button class="btn btn-secondary" onclick="selectCategory('ambient')">遐噪</button>
+                        <button class="btn btn-secondary" onclick="selectCategory('nature')">大自然</button>
+                        <button class="btn btn-secondary" onclick="selectCategory('meditation')">冥想</button>
+                        <button class="btn btn-secondary" onclick="selectCategory('water')">水流声</button>
+                        <button class="btn btn-secondary" onclick="selectCategory('life')">生活</button>
+                    </div>
+
+                    <!-- 音效列表（将通过JS动态渲染） -->
+                    <div id="trackList" class="flex flex-col gap-sm">
+                        <p class="text-secondary">选择分类查看音效</p>
+                    </div>
+                </div>
+
+                <!-- 播放控制 -->
+                <div class="card">
+                    <h2 style="margin-bottom: var(--spacing-md);">播放控制</h2>
+
+                    <!-- 当前播放 -->
+                    <div style="margin-bottom: var(--spacing-md);">
+                        <span class="label">当前音效</span>
+                        <p id="currentTrackName" style="font-size: var(--font-size-md);">未选择</p>
+                    </div>
+
+                    <!-- 播放/暂停按钮 -->
+                    <button id="playBtn" class="btn btn-primary" style="width: 100%; margin-bottom: var(--spacing-md);" onclick="togglePlayback()">
+                        ▶ 播放
+                    </button>
+
+                    <!-- 音量控制 -->
+                    <div style="margin-bottom: var(--spacing-md);">
+                        <div class="flex justify-between" style="margin-bottom: var(--spacing-xs);">
+                            <span class="label">音量</span>
+                            <span id="whiteNoiseVolumeValue" style="font-size: var(--font-size-sm); font-weight: 600;">50%</span>
+                        </div>
+                        <input type="range" id="whiteNoiseVolume" class="slider" min="0" max="100" step="5" value="50"
+                               oninput="updateWhiteNoiseVolume(this.value)">
+                    </div>
+
+                    <!-- 定时关闭 -->
+                    <div>
+                        <span class="label">定时关闭</span>
+                        <div class="flex gap-sm">
+                            <button class="btn btn-secondary" style="flex: 1; font-size: var(--font-size-sm);" onclick="setTimer(null)">持续</button>
+                            <button class="btn btn-secondary" style="flex: 1; font-size: var(--font-size-sm);" onclick="setTimer(15)">15分</button>
+                            <button class="btn btn-secondary" style="flex: 1; font-size: var(--font-size-sm);" onclick="setTimer(30)">30分</button>
+                            <button class="btn btn-secondary" style="flex: 1; font-size: var(--font-size-sm);" onclick="setTimer(60)">60分</button>
+                        </div>
+                        <p id="timerStatus" class="text-secondary hidden" style="margin-top: var(--spacing-xs); font-size: var(--font-size-sm);">
+                            剩余时间: 29:58
+                        </p>
+                    </div>
+                </div>
+
+            </section>
+
+        </main>
+
+        <!-- 页脚 -->
+        <footer style="text-align: center; padding: var(--spacing-xl) var(--spacing-md); color: var(--text-secondary);">
+            <p style="font-size: var(--font-size-sm);">
+                Soundcore Sleep A20 控制界面原型 |
+                <a href="specs/001-sleep-earphone-control/quickstart.md" style="color: var(--primary-color);">使用指南</a>
+            </p>
+        </footer>
+
+    </div>
+
+    <script>
+        'use strict';
+
+        /* ==================== 常量定义 ==================== */
+
+        // localStorage存储键名
+        const STORAGE_KEY = 'sleep_a20_settings_v1';
+
+        // 数据版本（用于未来迁移）
+        const DATA_VERSION = '1.0';
+
+        // localStorage保存延迟（毫秒）
+        const SAVE_DEBOUNCE_MS = 300;
+
+        /* ==================== [FOUND-001] appState 数据结构定义 ==================== */
+
+        // 应用状态对象（data-model.md 第287-332行）
+        let appState = {
+            // 左耳机设备
+            leftEarphone: {
+                id: 'left',
+                side: 'left',
+                connected: true,  // FR-016: 初始默认已连接
+                battery: 85,      // FR-016: 默认85%电量
+                charging: false,
+                mode: 'normal',   // 音效模式: normal | anc | transparent
+                volume: 70,       // 音量0-100，步进5
+                firmwareVersion: '1.2.0'
+            },
+
+            // 右耳机设备
+            rightEarphone: {
+                id: 'right',
+                side: 'right',
+                connected: true,  // FR-016: 初始默认已连接
+                battery: 82,      // FR-016: 默认82%电量
+                charging: false,
+                mode: 'normal',
+                volume: 70,
+                firmwareVersion: '1.2.0'
+            },
+
+            // 白噪音播放状态
+            whiteNoise: {
+                playing: false,
+                currentTrackId: null,
+                volume: 50,
+                loop: true,
+                timer: null,         // 定时关闭（分钟）: null | 15 | 30 | 60
+                timerRemaining: null, // 剩余时间（秒）
+                startTime: null      // 播放开始时间戳
+            },
+
+            // UI状态（不持久化）
+            ui: {
+                batteryWarningDismissed: false, // FR-017: 电量警告是否已关闭
+                activeTab: 'control',
+                findingDevice: null,  // 正在查找的设备: null | 'left' | 'right'
+                notification: null,   // 当前通知: { type, message, duration }
+                volumeSync: false     // [US4-005] 音量同步开关：是否同时调节左右耳音量
+            }
+        };
+
+        /* ==================== 音效模式和白噪音数据库 ==================== */
+
+        // 音效模式常量（data-model.md 第94-118行）
+        const AUDIO_MODES = {
+            normal: {
+                id: 'normal',
+                name: '普通模式',
+                icon: 'assets/icons/mode-normal.svg',
+                description: '标准音质，无降噪或增强'
+            },
+            anc: {
+                id: 'anc',
+                name: '降噪模式',
+                icon: 'assets/icons/mode-anc.svg',
+                description: '主动降噪，隔绝环境噪音'
+            },
+            transparent: {
+                id: 'transparent',
+                name: '通透模式',
+                icon: 'assets/icons/mode-transparent.svg',
+                description: '增强环境音，保持感知'
+            }
+        };
+
+        // 白噪音库（data-model.md 第177-207行）
+        const WHITE_NOISE_LIBRARY = [
+            // 遐噪 (3个)
+            { id: 'ambient_white', name: '纯白噪音', category: 'ambient', audioPath: null, duration: null, coverImage: null, isFavorite: false },
+            { id: 'ambient_pink', name: '粉红噪音', category: 'ambient', audioPath: null, duration: null, coverImage: null, isFavorite: false },
+            { id: 'ambient_brown', name: '褐色噪音', category: 'ambient', audioPath: null, duration: null, coverImage: null, isFavorite: false },
+
+            // 大自然 (5个)
+            { id: 'nature_rain', name: '雨声', category: 'nature', audioPath: null, duration: null, coverImage: null, isFavorite: false },
+            { id: 'nature_thunder', name: '雷雨', category: 'nature', audioPath: null, duration: null, coverImage: null, isFavorite: false },
+            { id: 'nature_forest', name: '森林', category: 'nature', audioPath: null, duration: null, coverImage: null, isFavorite: false },
+            { id: 'nature_birds', name: '鸟鸣', category: 'nature', audioPath: null, duration: null, coverImage: null, isFavorite: false },
+            { id: 'nature_wind', name: '风声', category: 'nature', audioPath: null, duration: null, coverImage: null, isFavorite: false },
+
+            // 冥想 (4个)
+            { id: 'meditation_om', name: 'Om唱诵', category: 'meditation', audioPath: null, duration: null, coverImage: null, isFavorite: false },
+            { id: 'meditation_tibetan', name: '颂钵', category: 'meditation', audioPath: null, duration: null, coverImage: null, isFavorite: false },
+            { id: 'meditation_binaural', name: '双耳节拍', category: 'meditation', audioPath: null, duration: null, coverImage: null, isFavorite: false },
+            { id: 'meditation_flute', name: '笛声', category: 'meditation', audioPath: null, duration: null, coverImage: null, isFavorite: false },
+
+            // 水流声 (4个)
+            { id: 'water_ocean', name: '海浪', category: 'water', audioPath: null, duration: null, coverImage: null, isFavorite: false },
+            { id: 'water_stream', name: '溪流', category: 'water', audioPath: null, duration: null, coverImage: null, isFavorite: false },
+            { id: 'water_waterfall', name: '瀑布', category: 'water', audioPath: null, duration: null, coverImage: null, isFavorite: false },
+            { id: 'water_drops', name: '水滴', category: 'water', audioPath: null, duration: null, coverImage: null, isFavorite: false },
+
+            // 生活 (3个)
+            { id: 'life_fan', name: '风扇', category: 'life', audioPath: null, duration: null, coverImage: null, isFavorite: false },
+            { id: 'life_ac', name: '空调', category: 'life', audioPath: null, duration: null, coverImage: null, isFavorite: false },
+            { id: 'life_train', name: '火车', category: 'life', audioPath: null, duration: null, coverImage: null, isFavorite: false }
+        ];
+
+        /* ==================== [FOUND-002] 数据验证函数 ==================== */
+
+        // 验证电量值（data-model.md 第342-346行）
+        function validateBattery(value) {
+            const num = parseInt(value, 10);
+            if (isNaN(num)) return 50;  // 默认值
+            return Math.max(0, Math.min(100, num));
+        }
+
+        // 验证音量值（步进5）（data-model.md 第348-354行）
+        function validateVolume(value) {
+            const num = parseInt(value, 10);
+            if (isNaN(num)) return 50;
+            const clamped = Math.max(0, Math.min(100, num));
+            return Math.round(clamped / 5) * 5;  // 四舍五入到5的倍数
+        }
+
+        // 验证音效模式（data-model.md 第357-360行）
+        function validateMode(value) {
+            const validModes = ['normal', 'anc', 'transparent'];
+            return validModes.includes(value) ? value : 'normal';
+        }
+
+        // 验证设备侧别（data-model.md 第362-365行）
+        function validateSide(value) {
+            return (value === 'left' || value === 'right') ? value : 'left';
+        }
+
+        // 验证白噪音ID（data-model.md 第368-371行）
+        function validateTrackId(value, whiteNoiseLibrary) {
+            if (!whiteNoiseLibrary) return null;
+            const validIds = whiteNoiseLibrary.map(track => track.id);
+            return validIds.includes(value) ? value : null;
+        }
+
+        /* ==================== 发布订阅系统 ==================== */
+
+        // 订阅者存储
+        const subscribers = {};
+
+        /* ==================== [FOUND-003] initializeState() 初始化函数 ==================== */
+
+        // 初始化应用状态（contracts/state-api.md 第27-58行）
+        function initializeState() {
+            try {
+                // 尝试从localStorage加载保存的状态
+                const savedData = loadFromLocalStorage();
+
+                if (savedData && savedData.state) {
+                    // 合并保存的状态（保留默认值作为fallback）
+                    if (savedData.state.leftEarphone) {
+                        Object.assign(appState.leftEarphone, savedData.state.leftEarphone);
+                    }
+                    if (savedData.state.rightEarphone) {
+                        Object.assign(appState.rightEarphone, savedData.state.rightEarphone);
+                    }
+                    if (savedData.state.whiteNoise) {
+                        Object.assign(appState.whiteNoise, savedData.state.whiteNoise);
+                    }
+
+                    console.log('✓ 状态已从localStorage恢复');
+                } else {
+                    console.log('✓ 使用默认状态初始化');
+                }
+
+                // 重置UI临时状态（不从localStorage恢复）
+                appState.ui = {
+                    batteryWarningDismissed: false,
+                    activeTab: 'control',
+                    findingDevice: null,
+                    notification: null,
+                    volumeSync: false  // [US4-005] 音量同步开关默认关闭
+                };
+
+                return appState;
+
+            } catch (error) {
+                console.error('初始化状态失败，使用默认值:', error);
+                return appState;
+            }
+        }
+
+        /* ==================== [FOUND-004] getState() 和 updateState() 核心API ==================== */
+
+        // 获取状态值（contracts/state-api.md 第62-94行）
+        function getState(path) {
+            if (!path) {
+                // 返回整个状态的副本（只读）
+                return JSON.parse(JSON.stringify(appState));
+            }
+
+            // 通过路径访问嵌套属性
+            const keys = path.split('.');
+            let value = appState;
+
+            for (const key of keys) {
+                if (value && typeof value === 'object' && key in value) {
+                    value = value[key];
+                } else {
+                    return undefined;
+                }
+            }
+
+            return value;
+        }
+
+        // 更新状态值（contracts/state-api.md 第99-143行）
+        function updateState(path, value) {
+            try {
+                const keys = path.split('.');
+                const lastKey = keys.pop();
+
+                // 定位到父对象
+                let target = appState;
+                for (const key of keys) {
+                    if (target && typeof target === 'object' && key in target) {
+                        target = target[key];
+                    } else {
+                        console.warn(`无效的状态路径: ${path}`);
+                        return false;
+                    }
+                }
+
+                // 验证值（根据字段类型）
+                let validatedValue = value;
+
+                if (lastKey === 'battery') {
+                    validatedValue = validateBattery(value);
+                } else if (lastKey === 'volume') {
+                    validatedValue = validateVolume(value);
+                } else if (lastKey === 'mode') {
+                    validatedValue = validateMode(value);
+                } else if (lastKey === 'side') {
+                    validatedValue = validateSide(value);
+                }
+
+                // 保存旧值用于通知
+                const oldValue = target[lastKey];
+
+                // 更新状态
+                target[lastKey] = validatedValue;
+
+                // 触发持久化（debounced）
+                debouncedSave();
+
+                // 通知订阅者
+                notifySubscribers(path, validatedValue, oldValue);
+
+                return true;
+
+            } catch (error) {
+                console.error(`更新状态失败 (${path}):`, error);
+                return false;
+            }
+        }
+
+        /* ==================== [POLISH-002] batchUpdateState() 批量更新 ==================== */
+
+        // 批量更新状态（contracts/state-api.md 第145-173行）
+        function batchUpdateState(updates) {
+            if (!Array.isArray(updates)) {
+                console.error('batchUpdateState: 参数必须是数组');
+                return false;
+            }
+
+            if (updates.length === 0) {
+                return true;
+            }
+
+            const changedPaths = [];
+            let allSuccess = true;
+
+            try {
+                // 批量更新所有值（不触发保存和通知）
+                for (const update of updates) {
+                    const { path, value } = update;
+
+                    if (!path) {
+                        console.warn('batchUpdateState: 跳过无效的更新项（缺少path）', update);
+                        allSuccess = false;
+                        continue;
+                    }
+
+                    const keys = path.split('.');
+                    const lastKey = keys.pop();
+
+                    // 定位到父对象
+                    let target = appState;
+                    for (const key of keys) {
+                        if (target && typeof target === 'object' && key in target) {
+                            target = target[key];
+                        } else {
+                            console.warn(`无效的状态路径: ${path}`);
+                            allSuccess = false;
+                            continue;
+                        }
+                    }
+
+                    // 验证值（根据字段类型）
+                    let validatedValue = value;
+
+                    if (lastKey === 'battery') {
+                        validatedValue = validateBattery(value);
+                    } else if (lastKey === 'volume') {
+                        validatedValue = validateVolume(value);
+                    } else if (lastKey === 'mode') {
+                        validatedValue = validateMode(value);
+                    } else if (lastKey === 'side') {
+                        validatedValue = validateSide(value);
+                    }
+
+                    // 保存旧值用于通知
+                    const oldValue = target[lastKey];
+
+                    // 只有值真的变化了才更新
+                    if (oldValue !== validatedValue) {
+                        target[lastKey] = validatedValue;
+                        changedPaths.push({ path, oldValue, newValue: validatedValue });
+                    }
+                }
+
+                // 批量更新完成后，统一触发持久化和通知
+                if (changedPaths.length > 0) {
+                    // 触发持久化（debounced）
+                    debouncedSave();
+
+                    // 通知所有订阅者
+                    for (const change of changedPaths) {
+                        notifySubscribers(change.path, change.newValue, change.oldValue);
+                    }
+
+                    console.log(`✓ 批量更新完成，共更新 ${changedPaths.length} 个状态`);
+                }
+
+                return allSuccess;
+
+            } catch (error) {
+                console.error('批量更新状态失败:', error);
+                return false;
+            }
+        }
+
+        /* ==================== [FOUND-005] subscribe() 发布订阅系统 ==================== */
+
+        // 订阅状态变化（contracts/state-api.md 第176-216行）
+        function subscribe(path, callback) {
+            if (typeof callback !== 'function') {
+                console.error('subscribe: callback必须是函数');
+                return () => {};
+            }
+
+            if (!subscribers[path]) {
+                subscribers[path] = [];
+            }
+
+            subscribers[path].push(callback);
+
+            // 返回取消订阅函数
+            return function unsubscribe() {
+                const index = subscribers[path].indexOf(callback);
+                if (index > -1) {
+                    subscribers[path].splice(index, 1);
+                }
+            };
+        }
+
+        // 通知订阅者（内部函数）
+        function notifySubscribers(path, newValue, oldValue) {
+            // 通知特定路径的订阅者
+            if (subscribers[path]) {
+                subscribers[path].forEach(callback => {
+                    try {
+                        callback(newValue, oldValue, path);
+                    } catch (error) {
+                        console.error(`订阅者回调执行失败 (${path}):`, error);
+                    }
+                });
+            }
+
+            // 通知全局订阅者（path为'*'）
+            if (subscribers['*']) {
+                subscribers['*'].forEach(callback => {
+                    try {
+                        callback(newValue, oldValue, path);
+                    } catch (error) {
+                        console.error('全局订阅者回调执行失败:', error);
+                    }
+                });
+            }
+        }
+
+        /* ==================== [FOUND-006] localStorage 持久化函数 ==================== */
+
+        // [POLISH-013] 检测localStorage是否可用（降级方案）
+        let localStorageAvailable = true;
+        const fallbackStorage = {}; // 内存降级存储
+
+        function isLocalStorageAvailable() {
+            try {
+                const test = '__localStorage_test__';
+                localStorage.setItem(test, test);
+                localStorage.removeItem(test);
+                return true;
+            } catch (e) {
+                return false;
+            }
+        }
+
+        // 初始化时检测localStorage可用性
+        localStorageAvailable = isLocalStorageAvailable();
+        if (!localStorageAvailable) {
+            console.warn('⚠️ localStorage不可用，使用内存存储（数据将在刷新后丢失）');
+        }
+
+        // 保存到localStorage（contracts/state-api.md 第221-246行）
+        function saveToLocalStorage() {
+            try {
+                const dataToSave = {
+                    version: DATA_VERSION,
+                    timestamp: Date.now(),
+                    state: {
+                        leftEarphone: appState.leftEarphone,
+                        rightEarphone: appState.rightEarphone,
+                        whiteNoise: appState.whiteNoise
+                        // 注意：ui状态不保存
+                    }
+                };
+
+                // [POLISH-013] 降级方案：如果localStorage不可用，使用内存存储
+                if (localStorageAvailable) {
+                    const jsonString = JSON.stringify(dataToSave);
+                    localStorage.setItem(STORAGE_KEY, jsonString);
+                    console.log('✓ 状态已保存到localStorage');
+                } else {
+                    // 使用内存存储
+                    fallbackStorage[STORAGE_KEY] = dataToSave;
+                    console.log('✓ 状态已保存到内存存储');
+                }
+
+            } catch (error) {
+                if (error.name === 'QuotaExceededError') {
+                    console.error('localStorage空间不足，切换到内存存储');
+                    localStorageAvailable = false;
+                    fallbackStorage[STORAGE_KEY] = {
+                        version: DATA_VERSION,
+                        timestamp: Date.now(),
+                        state: {
+                            leftEarphone: appState.leftEarphone,
+                            rightEarphone: appState.rightEarphone,
+                            whiteNoise: appState.whiteNoise
+                        }
+                    };
+                } else {
+                    console.error('保存到localStorage失败:', error);
+                }
+            }
+        }
+
+        // 从localStorage加载（contracts/state-api.md 第249-275行）
+        function loadFromLocalStorage() {
+            try {
+                let data = null;
+
+                // [POLISH-013] 降级方案：如果localStorage不可用，从内存存储读取
+                if (localStorageAvailable) {
+                    const jsonString = localStorage.getItem(STORAGE_KEY);
+
+                    if (!jsonString) {
+                        return null;
+                    }
+
+                    data = JSON.parse(jsonString);
+                } else {
+                    // 从内存存储读取
+                    data = fallbackStorage[STORAGE_KEY] || null;
+                }
+
+                if (!data) {
+                    return null;
+                }
+
+                // 验证数据格式
+                if (!data.version || !data.state) {
+                    console.warn('存储数据格式无效');
+                    return null;
+                }
+
+                // 检查版本（未来可用于迁移）
+                if (data.version !== DATA_VERSION) {
+                    console.warn(`数据版本不匹配: ${data.version} (当前: ${DATA_VERSION})`);
+                    // 这里可以添加迁移逻辑
+                }
+
+                return data;
+
+            } catch (error) {
+                console.error('从存储加载失败:', error);
+                return null;
+            }
+        }
+
+        // 清除localStorage（contracts/state-api.md 第277-301行）
+        function clearLocalStorage() {
+            try {
+                // [POLISH-013] 降级方案：清除localStorage或内存存储
+                if (localStorageAvailable) {
+                    localStorage.removeItem(STORAGE_KEY);
+                    console.log('✓ localStorage已清除');
+                } else {
+                    delete fallbackStorage[STORAGE_KEY];
+                    console.log('✓ 内存存储已清除');
+                }
+            } catch (error) {
+                console.error('清除存储失败:', error);
+            }
+        }
+
+        // Debounce延迟保存（contracts/state-api.md 第432-443行）
+        let saveTimer = null;
+
+        function debouncedSave() {
+            clearTimeout(saveTimer);
+            saveTimer = setTimeout(() => {
+                saveToLocalStorage();
+            }, SAVE_DEBOUNCE_MS);
+        }
+
+        /* ==================== [FOUND-010] UI 渲染函数和事件处理 ==================== */
+
+        // 音效模式切换（US1-003）
+        function toggleMode(side) {
+            const device = side === 'left' ? appState.leftEarphone : appState.rightEarphone;
+
+            // 循环切换模式：普通→降噪→通透→普通
+            const modes = ['normal', 'anc', 'transparent'];
+            const currentIndex = modes.indexOf(device.mode);
+            const nextIndex = (currentIndex + 1) % modes.length;
+            const nextMode = modes[nextIndex];
+
+            // 更新状态
+            updateState(`${side}Earphone.mode`, nextMode);
+
+            // 更新UI
+            renderMode(side);
+
+            console.log(`${side === 'left' ? '左' : '右'}耳模式切换为: ${AUDIO_MODES[nextMode].name}`);
+        }
+
+        // 渲染模式显示
+        function renderMode(side) {
+            const device = side === 'left' ? appState.leftEarphone : appState.rightEarphone;
+            const modeText = document.getElementById(`${side}ModeText`);
+            const modeBtn = document.getElementById(`${side}ModeBtn`);
+
+            if (modeText && modeBtn) {
+                modeText.textContent = AUDIO_MODES[device.mode].name;
+
+                // 根据模式设置按钮颜色
+                modeBtn.className = 'btn btn-secondary';
+                if (device.mode === 'anc') {
+                    modeBtn.style.background = 'var(--mode-anc)';
+                    modeBtn.style.color = 'var(--text-inverse)';
+                } else if (device.mode === 'transparent') {
+                    modeBtn.style.background = 'var(--mode-transparent)';
+                    modeBtn.style.color = 'var(--text-inverse)';
+                } else {
+                    modeBtn.style.background = '';
+                    modeBtn.style.color = '';
+                }
+            }
+        }
+
+        // [US4-002 & US4-005] 音量调节（支持同步）
+        function updateVolume(side, value) {
+            updateState(`${side}Earphone.volume`, value);
+
+            // 更新显示
+            const volumeValue = document.getElementById(`${side}VolumeValue`);
+            if (volumeValue) {
+                volumeValue.textContent = `${getState(`${side}Earphone.volume`)}%`;
+            }
+
+            // [US4-005] 如果开启音量同步，同步调节另一侧音量
+            if (appState.ui.volumeSync) {
+                const otherSide = side === 'left' ? 'right' : 'left';
+                const otherEarphone = side === 'left' ? appState.rightEarphone : appState.leftEarphone;
+
+                // 只有另一侧已连接才同步
+                if (otherEarphone.connected) {
+                    // 更新另一侧音量
+                    updateState(`${otherSide}Earphone.volume`, value);
+
+                    // 更新另一侧滑块位置
+                    const otherSlider = document.getElementById(`${otherSide}Volume`);
+                    if (otherSlider) {
+                        otherSlider.value = value;
+                    }
+
+                    // 更新另一侧显示
+                    const otherVolumeValue = document.getElementById(`${otherSide}VolumeValue`);
+                    if (otherVolumeValue) {
+                        otherVolumeValue.textContent = `${getState(`${otherSide}Earphone.volume`)}%`;
+                    }
+
+                    console.log(`✓ 音量已同步：${side} → ${otherSide} (${value}%)`);
+                }
+            }
+        }
+
+        // [US4-005] 切换音量同步开关
+        function toggleVolumeSync(checked) {
+            updateState('ui.volumeSync', checked);
+            console.log(`✓ 音量同步开关: ${checked ? '开启' : '关闭'}`);
+
+            // 如果开启同步，将右耳音量同步到左耳
+            if (checked && appState.leftEarphone.connected && appState.rightEarphone.connected) {
+                const leftVolume = appState.leftEarphone.volume;
+                updateState('rightEarphone.volume', leftVolume);
+
+                // 更新右耳滑块和显示
+                const rightSlider = document.getElementById('rightVolume');
+                if (rightSlider) {
+                    rightSlider.value = leftVolume;
+                }
+
+                const rightVolumeValue = document.getElementById('rightVolumeValue');
+                if (rightVolumeValue) {
+                    rightVolumeValue.textContent = `${leftVolume}%`;
+                }
+
+                console.log(`✓ 已将右耳音量同步为左耳音量: ${leftVolume}%`);
+            }
+        }
+
+        // 白噪音音量调节
+        function updateWhiteNoiseVolume(value) {
+            updateState('whiteNoise.volume', value);
+
+            // 更新显示
+            const volumeValue = document.getElementById('whiteNoiseVolumeValue');
+            if (volumeValue) {
+                volumeValue.textContent = `${getState('whiteNoise.volume')}%`;
+            }
+        }
+
+        // 查找设备（US5-002）
+        function findDevice(side) {
+            const device = side === 'left' ? appState.leftEarphone : appState.rightEarphone;
+
+            // 检查连接状态
+            if (!device.connected) {
+                alert('耳机未连接或超出范围，无法定位');
+                return;
+            }
+
+            // 设置查找状态
+            updateState('ui.findingDevice', side);
+
+            // 更新UI
+            const findingStatus = document.getElementById('findingStatus');
+            const findLeftBtn = document.getElementById('findLeftBtn');
+            const findRightBtn = document.getElementById('findRightBtn');
+
+            if (findingStatus) {
+                findingStatus.textContent = `正在查找${side === 'left' ? '左' : '右'}耳...`;
+                findingStatus.classList.remove('hidden');
+            }
+
+            // 禁用按钮并添加脉冲动画
+            if (side === 'left' && findLeftBtn) {
+                findLeftBtn.disabled = true;
+                findLeftBtn.classList.add('pulse');
+            } else if (side === 'right' && findRightBtn) {
+                findRightBtn.disabled = true;
+                findRightBtn.classList.add('pulse');
+            }
+
+            // 模拟提示音（3秒）
+            console.log(`${side === 'left' ? '左' : '右'}耳正在发出提示音...`);
+
+            // 3秒后停止查找
+            setTimeout(() => {
+                stopFinding();
+            }, 3000);
+        }
+
+        // 停止查找
+        function stopFinding() {
+            updateState('ui.findingDevice', null);
+
+            const findingStatus = document.getElementById('findingStatus');
+            const findLeftBtn = document.getElementById('findLeftBtn');
+            const findRightBtn = document.getElementById('findRightBtn');
+
+            if (findingStatus) {
+                findingStatus.classList.add('hidden');
+            }
+
+            if (findLeftBtn) {
+                findLeftBtn.disabled = false;
+                findLeftBtn.classList.remove('pulse');
+            }
+
+            if (findRightBtn) {
+                findRightBtn.disabled = false;
+                findRightBtn.classList.remove('pulse');
+            }
+
+            console.log('查找已停止');
+        }
+
+        // 选择白噪音分类（US3-002）
+        function selectCategory(category) {
+            console.log(`选择分类: ${category}`);
+
+            // 筛选该分类下的音效
+            const tracks = WHITE_NOISE_LIBRARY.filter(track => track.category === category);
+
+            // 渲染音效列表
+            const trackList = document.getElementById('trackList');
+            if (!trackList) return;
+
+            trackList.innerHTML = '';
+
+            tracks.forEach(track => {
+                const trackBtn = document.createElement('button');
+                trackBtn.className = 'btn btn-secondary';
+                trackBtn.style.width = '100%';
+                trackBtn.style.justifyContent = 'flex-start';
+                trackBtn.textContent = track.name;
+
+                // 如果是当前播放的音效，高亮显示
+                if (appState.whiteNoise.currentTrackId === track.id) {
+                    trackBtn.style.background = 'var(--primary-color)';
+                    trackBtn.style.color = 'var(--text-inverse)';
+                }
+
+                trackBtn.onclick = () => selectTrack(track.id);
+
+                trackList.appendChild(trackBtn);
+            });
+        }
+
+        // 选择音效（US3-004）
+        function selectTrack(trackId) {
+            const track = WHITE_NOISE_LIBRARY.find(t => t.id === trackId);
+            if (!track) return;
+
+            updateState('whiteNoise.currentTrackId', trackId);
+
+            // 更新显示
+            const currentTrackName = document.getElementById('currentTrackName');
+            if (currentTrackName) {
+                currentTrackName.textContent = track.name;
+            }
+
+            console.log(`选中音效: ${track.name}`);
+
+            // 重新渲染列表以更新高亮
+            selectCategory(track.category);
+        }
+
+        // 播放/暂停切换（US3-005）
+        function togglePlayback() {
+            const isPlaying = appState.whiteNoise.playing;
+            const currentTrackId = appState.whiteNoise.currentTrackId;
+
+            if (!currentTrackId) {
+                alert('请先选择白噪音音效');
+                return;
+            }
+
+            // 切换播放状态
+            updateState('whiteNoise.playing', !isPlaying);
+
+            // 更新按钮
+            const playBtn = document.getElementById('playBtn');
+            if (playBtn) {
+                if (!isPlaying) {
+                    playBtn.innerHTML = '⏸ 暂停';
+                    playBtn.classList.add('pulse');
+                    console.log(`播放白噪音: ${currentTrackId}`);
+
+                    // 如果设置了定时器，开始倒计时
+                    if (appState.whiteNoise.timer) {
+                        startTimer();
+                    }
+                } else {
+                    playBtn.innerHTML = '▶ 播放';
+                    playBtn.classList.remove('pulse');
+                    console.log('暂停播放');
+
+                    // 停止定时器
+                    stopTimer();
+                }
+            }
+        }
+
+        // 设置定时关闭（US3-007）
+        function setTimer(minutes) {
+            updateState('whiteNoise.timer', minutes);
+
+            const timerStatus = document.getElementById('timerStatus');
+            if (!timerStatus) return;
+
+            if (minutes === null) {
+                timerStatus.classList.add('hidden');
+                console.log('设置为持续播放');
+            } else {
+                const seconds = minutes * 60;
+                updateState('whiteNoise.timerRemaining', seconds);
+                timerStatus.textContent = `剩余时间: ${formatTime(seconds)}`;
+                timerStatus.classList.remove('hidden');
+                console.log(`设置定时关闭: ${minutes}分钟`);
+
+                // 如果正在播放，开始倒计时
+                if (appState.whiteNoise.playing) {
+                    startTimer();
+                }
+            }
+        }
+
+        // 开始定时器倒计时
+        let timerInterval = null;
+
+        function startTimer() {
+            stopTimer(); // 清除旧的定时器
+
+            if (!appState.whiteNoise.timer) return;
+
+            timerInterval = setInterval(() => {
+                let remaining = getState('whiteNoise.timerRemaining');
+
+                if (remaining <= 0) {
+                    // 时间到，停止播放
+                    updateState('whiteNoise.playing', false);
+                    const playBtn = document.getElementById('playBtn');
+                    if (playBtn) {
+                        playBtn.innerHTML = '▶ 播放';
+                        playBtn.classList.remove('pulse');
+                    }
+                    stopTimer();
+                    console.log('定时关闭：播放已停止');
+                    return;
+                }
+
+                // 更新剩余时间
+                remaining--;
+                updateState('whiteNoise.timerRemaining', remaining);
+
+                // 更新显示
+                const timerStatus = document.getElementById('timerStatus');
+                if (timerStatus) {
+                    timerStatus.textContent = `剩余时间: ${formatTime(remaining)}`;
+                }
+            }, 1000);
+        }
+
+        // 停止定时器
+        function stopTimer() {
+            if (timerInterval) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+            }
+        }
+
+        // 格式化时间（秒 → MM:SS）
+        function formatTime(seconds) {
+            const mins = Math.floor(seconds / 60);
+            const secs = seconds % 60;
+            return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+        }
+
+        // 关闭电量警告（FR-017）
+        function dismissBatteryWarning() {
+            updateState('ui.batteryWarningDismissed', true);
+            const warning = document.getElementById('batteryWarning');
+            if (warning) {
+                warning.classList.add('hidden');
+            }
+        }
+
+        // 检查并显示电量差异警告
+        function checkBatteryWarning() {
+            const leftBattery = appState.leftEarphone.battery;
+            const rightBattery = appState.rightEarphone.battery;
+            const diff = Math.abs(leftBattery - rightBattery);
+
+            const warning = document.getElementById('batteryWarning');
+            if (!warning) return;
+
+            // 如果差异>30%且用户未关闭警告
+            if (diff > 30 && !appState.ui.batteryWarningDismissed) {
+                warning.classList.remove('hidden');
+            } else {
+                warning.classList.add('hidden');
+            }
+        }
+
+        // [POLISH-003] requestAnimationFrame 优化渲染性能
+        let rafScheduled = false; // 是否已有待处理的渲染请求
+
+        // 实际执行渲染的函数
+        function performRender() {
+            rafScheduled = false; // 重置标志
+            // 渲染左耳
+            const leftBattery = document.getElementById('leftBattery');
+            if (leftBattery) {
+                leftBattery.textContent = `${appState.leftEarphone.battery}%`;
+
+                // 根据电量设置颜色
+                const battery = appState.leftEarphone.battery;
+                if (battery >= 50) {
+                    leftBattery.style.color = 'var(--battery-high)';
+                } else if (battery >= 20) {
+                    leftBattery.style.color = 'var(--battery-medium)';
+                } else if (battery >= 5) {
+                    leftBattery.style.color = 'var(--battery-low)';
+                } else {
+                    leftBattery.style.color = 'var(--battery-critical)';
+                }
+            }
+
+            // 渲染右耳
+            const rightBattery = document.getElementById('rightBattery');
+            if (rightBattery) {
+                rightBattery.textContent = `${appState.rightEarphone.battery}%`;
+
+                const battery = appState.rightEarphone.battery;
+                if (battery >= 50) {
+                    rightBattery.style.color = 'var(--battery-high)';
+                } else if (battery >= 20) {
+                    rightBattery.style.color = 'var(--battery-medium)';
+                } else if (battery >= 5) {
+                    rightBattery.style.color = 'var(--battery-low)';
+                } else {
+                    rightBattery.style.color = 'var(--battery-critical)';
+                }
+            }
+
+            // 渲染充电状态
+            renderChargingStatus('left');
+            renderChargingStatus('right');
+
+            // 渲染模式
+            renderMode('left');
+            renderMode('right');
+
+            // 渲染音量
+            document.getElementById('leftVolumeValue').textContent = `${appState.leftEarphone.volume}%`;
+            document.getElementById('rightVolumeValue').textContent = `${appState.rightEarphone.volume}%`;
+            document.getElementById('whiteNoiseVolumeValue').textContent = `${appState.whiteNoise.volume}%`;
+
+            // 检查电量警告
+            checkBatteryWarning();
+
+            // 渲染连接状态和UI禁用状态
+            renderConnectionStatus();
+        }
+
+        // 公开的 renderUI() 函数（使用 RAF 优化）
+        function renderUI() {
+            // 如果已有待处理的渲染请求，跳过（避免重复调度）
+            if (rafScheduled) {
+                return;
+            }
+
+            // 标记为已调度
+            rafScheduled = true;
+
+            // 使用 requestAnimationFrame 调度渲染
+            requestAnimationFrame(performRender);
+        }
+
+        // [US1-006 & US4-004] 渲染连接状态并禁用/启用UI
+        function renderConnectionStatus() {
+            // 左耳连接状态
+            const leftConnected = appState.leftEarphone.connected;
+            const leftStatus = document.getElementById('leftStatus');
+            const leftModeBtn = document.getElementById('leftModeBtn');
+            const leftVolume = document.getElementById('leftVolume');
+
+            if (leftStatus) {
+                if (leftConnected) {
+                    leftStatus.textContent = '已连接';
+                    leftStatus.className = 'badge badge-success';
+                } else {
+                    leftStatus.textContent = '未连接';
+                    leftStatus.className = 'badge badge-danger';
+                }
+            }
+
+            // 禁用/启用左耳控制
+            if (leftModeBtn) leftModeBtn.disabled = !leftConnected;
+            if (leftVolume) leftVolume.disabled = !leftConnected;
+
+            // 右耳连接状态
+            const rightConnected = appState.rightEarphone.connected;
+            const rightStatus = document.getElementById('rightStatus');
+            const rightModeBtn = document.getElementById('rightModeBtn');
+            const rightVolume = document.getElementById('rightVolume');
+
+            if (rightStatus) {
+                if (rightConnected) {
+                    rightStatus.textContent = '已连接';
+                    rightStatus.className = 'badge badge-success';
+                } else {
+                    rightStatus.textContent = '未连接';
+                    rightStatus.className = 'badge badge-danger';
+                }
+            }
+
+            // 禁用/启用右耳控制
+            if (rightModeBtn) rightModeBtn.disabled = !rightConnected;
+            if (rightVolume) rightVolume.disabled = !rightConnected;
+        }
+
+        // [US2-004] 渲染充电状态（充电图标）
+        function renderChargingStatus(side) {
+            const device = side === 'left' ? appState.leftEarphone : appState.rightEarphone;
+            const batteryEl = document.getElementById(`${side}Battery`);
+
+            if (batteryEl && device.charging) {
+                // 添加充电图标（使用emoji作为简单实现）
+                batteryEl.innerHTML = `${device.battery}% ⚡`;
+            } else if (batteryEl) {
+                batteryEl.textContent = `${device.battery}%`;
+            }
+        }
+
+        // [US2-007] 模拟电量更新（每30秒）
+        function startBatterySimulation() {
+            setInterval(() => {
+                // 随机降低电量（模拟使用）
+                if (!appState.leftEarphone.charging && appState.leftEarphone.battery > 0) {
+                    const newBattery = Math.max(0, appState.leftEarphone.battery - 1);
+                    updateState('leftEarphone.battery', newBattery);
+                    renderUI();
+                }
+
+                if (!appState.rightEarphone.charging && appState.rightEarphone.battery > 0) {
+                    const newBattery = Math.max(0, appState.rightEarphone.battery - 1);
+                    updateState('rightEarphone.battery', newBattery);
+                    renderUI();
+                }
+
+                console.log(`[电量更新] 左耳: ${appState.leftEarphone.battery}%, 右耳: ${appState.rightEarphone.battery}%`);
+            }, 30000); // 每30秒更新一次
+        }
+
+        /* ==================== 应用初始化 ==================== */
+
+        // 页面加载时初始化状态
+        document.addEventListener('DOMContentLoaded', () => {
+            console.log('=== Sleep A20 耳机控制界面 ===');
+            console.log('正在初始化...');
+
+            // 初始化状态
+            initializeState();
+
+            console.log('✓ 状态管理系统已就绪');
+            console.log('当前状态:', getState());
+
+            // 订阅所有状态变化（调试）
+            subscribe('*', (newVal, oldVal, path) => {
+                console.log(`[状态变化] ${path}: ${oldVal} → ${newVal}`);
+            });
+
+            // [POLISH-012] 处理耳机连接状态突变 Edge Case
+            // 订阅左耳连接状态变化
+            subscribe('leftEarphone.connected', (connected, wasConnected) => {
+                if (!connected && wasConnected) {
+                    console.warn('⚠️ 左耳机已断开连接');
+
+                    // 如果正在查找左耳，自动停止
+                    if (appState.ui.findingDevice === 'left') {
+                        stopFinding();
+                        console.log('✓ 已自动停止查找左耳');
+                    }
+                }
+
+                // 更新连接状态UI
+                renderConnectionStatus();
+            });
+
+            // 订阅右耳连接状态变化
+            subscribe('rightEarphone.connected', (connected, wasConnected) => {
+                if (!connected && wasConnected) {
+                    console.warn('⚠️ 右耳机已断开连接');
+
+                    // 如果正在查找右耳，自动停止
+                    if (appState.ui.findingDevice === 'right') {
+                        stopFinding();
+                        console.log('✓ 已自动停止查找右耳');
+                    }
+                }
+
+                // 更新连接状态UI
+                renderConnectionStatus();
+            });
+
+            // 订阅电量变化，自动渲染UI
+            subscribe('leftEarphone.battery', () => renderUI());
+            subscribe('rightEarphone.battery', () => renderUI());
+            subscribe('leftEarphone.charging', () => renderUI());
+            subscribe('rightEarphone.charging', () => renderUI());
+
+            // 渲染初始UI
+            renderUI();
+
+            // 启动电量模拟（每30秒更新）
+            startBatterySimulation();
+
+            console.log('✓ 初始化完成，界面已渲染');
+            console.log('💡 提示：可在控制台测试命令：');
+            console.log('  - updateState("leftEarphone.connected", false)  // 模拟断开连接');
+            console.log('  - updateState("leftEarphone.charging", true)    // 模拟充电');
+            console.log('  - updateState("leftEarphone.battery", 18)       // 测试低电量警告');
+
+            // [POLISH-004] 隐藏加载屏幕（淡出动画）
+            setTimeout(() => {
+                const loadingScreen = document.getElementById('loadingScreen');
+                if (loadingScreen) {
+                    loadingScreen.classList.add('fade-out');
+                    // 动画结束后移除元素
+                    setTimeout(() => {
+                        loadingScreen.remove();
+                    }, 300);
+                }
+            }, 100); // 延迟100ms让内容先渲染
+        });
+
+        // 页面关闭前保存
+        window.addEventListener('beforeunload', () => {
+            saveToLocalStorage();
+        });
+
+    </script>
+</body>
+</html>

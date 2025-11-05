@@ -1,50 +1,267 @@
-# [PROJECT_NAME] Constitution
-<!-- Example: Spec Constitution, TaskFlow Constitution, etc. -->
+<!--
+SYNC IMPACT REPORT
+==================
+Version Change: [INITIAL] → 1.0.0
+Creation Date: 2025-11-04
+Type: MAJOR - Initial constitution creation
 
-## Core Principles
+Modified Principles:
+- N/A (Initial creation)
 
-### [PRINCIPLE_1_NAME]
-<!-- Example: I. Library-First -->
-[PRINCIPLE_1_DESCRIPTION]
-<!-- Example: Every feature starts as a standalone library; Libraries must be self-contained, independently testable, documented; Clear purpose required - no organizational-only libraries -->
+Added Sections:
+- Core Principles (6 principles)
+  1. 受众导向 (Audience-First)
+  2. 简洁表达 (Concise Expression)
+  3. 术语友好 (Terminology Clarity)
+  4. 完整需求 (Complete Requirements)
+  5. 拒绝空话 (No Empty Words)
+  6. 中文优先 (Chinese First)
+- Output Standards
+- Product Governance
+- Governance
 
-### [PRINCIPLE_2_NAME]
-<!-- Example: II. CLI Interface -->
-[PRINCIPLE_2_DESCRIPTION]
-<!-- Example: Every library exposes functionality via CLI; Text in/out protocol: stdin/args → stdout, errors → stderr; Support JSON + human-readable formats -->
+Removed Sections:
+- N/A (Initial creation)
 
-### [PRINCIPLE_3_NAME]
-<!-- Example: III. Test-First (NON-NEGOTIABLE) -->
-[PRINCIPLE_3_DESCRIPTION]
-<!-- Example: TDD mandatory: Tests written → User approved → Tests fail → Then implement; Red-Green-Refactor cycle strictly enforced -->
+Templates Requiring Updates:
+✅ spec-template.md - Already compliant (includes context summary requirement)
+✅ plan-template.md - Already compliant (structured format)
+✅ tasks-template.md - Already compliant (clear task format)
 
-### [PRINCIPLE_4_NAME]
-<!-- Example: IV. Integration Testing -->
-[PRINCIPLE_4_DESCRIPTION]
-<!-- Example: Focus areas requiring integration tests: New library contract tests, Contract changes, Inter-service communication, Shared schemas -->
+Follow-up TODOs:
+- None - all placeholders filled
+-->
 
-### [PRINCIPLE_5_NAME]
-<!-- Example: V. Observability, VI. Versioning & Breaking Changes, VII. Simplicity -->
-[PRINCIPLE_5_DESCRIPTION]
-<!-- Example: Text I/O ensures debuggability; Structured logging required; Or: MAJOR.MINOR.BUILD format; Or: Start simple, YAGNI principles -->
+# Sleep A20 耳机控制界面项目宪章
 
-## [SECTION_2_NAME]
-<!-- Example: Additional Constraints, Security Requirements, Performance Standards, etc. -->
+## 核心原则
 
-[SECTION_2_CONTENT]
-<!-- Example: Technology stack requirements, compliance standards, deployment policies, etc. -->
+### I. 受众导向（Audience-First）
 
-## [SECTION_3_NAME]
-<!-- Example: Development Workflow, Review Process, Quality Gates, etc. -->
+**规则**: 所有文档和规格说明必须面向"新入职的前端/后端/QA/设计同学"编写。
 
-[SECTION_3_CONTENT]
-<!-- Example: Code review requirements, testing gates, deployment approval process, etc. -->
+**原因**: 降低团队协作门槛，让新成员快速理解项目。文档不是写给资深工程师看的，而是帮助新人快速上手。
 
-## Governance
-<!-- Example: Constitution supersedes all other practices; Amendments require documentation, approval, migration plan -->
+**验收标准**:
+- 新入职同学无需额外培训即可读懂规格说明
+- 文档中无未解释的行业黑话或内部术语
+- 技术决策包含"为什么"的解释，而非仅列出"是什么"
 
-[GOVERNANCE_RULES]
-<!-- Example: All PRs/reviews must verify compliance; Complexity must be justified; Use [GUIDANCE_FILE] for runtime development guidance -->
+---
 
-**Version**: [CONSTITUTION_VERSION] | **Ratified**: [RATIFICATION_DATE] | **Last Amended**: [LAST_AMENDED_DATE]
-<!-- Example: Version: 2.1.1 | Ratified: 2025-06-13 | Last Amended: 2025-07-16 -->
+### II. 简洁表达（Concise Expression）
+
+**规则**: 优先使用短句，每段不超过5行。
+
+**原因**: 长句和长段落增加认知负担。短句提高可读性，降低理解成本。在快节奏的开发环境中，团队成员需要快速获取信息。
+
+**验收标准**:
+- 每个段落不超过5行文本
+- 句子长度控制在30字以内（中文）
+- 使用列表或表格替代复杂段落
+
+---
+
+### III. 术语友好（Terminology Clarity）
+
+**规则**: 专业词首次出现时必须给出白话释义。
+
+**原因**: 跨职能团队成员（设计、QA、产品）可能不熟悉特定领域术语。释义确保所有人在同一语境下理解需求。
+
+**示例**:
+- ❌ "使用WebSocket实现实时通信"
+- ✅ "使用WebSocket（网页即时通讯协议，类似微信聊天的技术）实现实时通信"
+
+**验收标准**:
+- 首次出现的专业术语后紧跟括号释义
+- 释义使用日常语言，避免用术语解释术语
+- 技术缩写必须展开全称（如：TDD → Test-Driven Development 测试驱动开发）
+
+---
+
+### IV. 完整需求（Complete Requirements）
+
+**规则**: 每个需求点必须包含三要素：是什么 / 为什么 / 怎么验收。
+
+**原因**: 不完整的需求导致理解偏差和返工。明确验收标准让开发、测试、产品对齐预期。
+
+**结构模板**:
+```
+**需求**: [是什么 - 功能描述]
+**原因**: [为什么 - 业务价值或技术必要性]
+**验收**: [怎么验收 - 可测试的标准]
+```
+
+**验收标准**:
+- 每个功能需求（FR-XXX）包含三要素
+- 验收标准可被直接转化为测试用例
+- 开发完成后，QA可依据验收标准独立验证
+
+---
+
+### V. 拒绝空话（No Empty Words）
+
+**规则**: 禁止使用无证据的描述词，如"全面提升"、"显著增强"、"极大改善"。
+
+**原因**: 空话无法验证，无法测试，浪费沟通成本。用具体数据和场景替代模糊描述。
+
+**对比示例**:
+- ❌ "大幅提升用户体验"
+- ✅ "登录流程从5步减少到2步，平均完成时间从45秒降至10秒"
+
+**验收标准**:
+- 成功标准必须包含可量化指标（时间/百分比/次数）
+- 性能改进必须标注基准值和目标值
+- 用户体验描述必须关联具体交互场景
+
+---
+
+### VI. 中文优先（Chinese First）
+
+**规则**: 使用中文进行所有对话、文档编写、代码注释。
+
+**原因**: 团队主要使用中文沟通，统一语言降低理解成本。代码注释用中文帮助新人快速理解逻辑。
+
+**验收标准**:
+- 所有规格说明文档使用中文
+- 代码注释使用中文（除非API文档要求英文）
+- 变量命名可使用英文，但复杂逻辑必须配中文注释
+
+---
+
+## 输出规范（Output Standards）
+
+### 上下文摘要（Context Summary）
+
+**规则**: 每个 `spec.md` 文件最前方必须包含《上下文摘要》章节。
+
+**内容要求**:
+- 一句话说明功能目标（30字内）
+- 核心用户场景（2-3个）
+- 关键技术约束（如有）
+- 依赖的外部系统或服务（如有）
+
+**验收标准**:
+- 摘要位于文件开头，标题为 `## 上下文摘要`
+- 不超过200字
+- 新成员阅读摘要后可理解项目背景
+
+---
+
+### 澄清清单（Clarification List）
+
+**规则**: 当需求不确定时，必须产出"澄清清单"而非猜测或假设。
+
+**格式要求**:
+```markdown
+## 澄清清单
+
+1. **问题**: [具体疑问]
+   - **影响范围**: [影响哪些模块/功能]
+   - **建议选项**: [A选项说明] / [B选项说明]
+   - **默认处理**: [如无回复，将采用的方案]
+
+2. **问题**: ...
+```
+
+**验收标准**:
+- 每个疑问包含影响范围和建议选项
+- 提供默认处理方案，避免阻塞开发
+- 产品经理或需求方必须在3个工作日内回复
+
+---
+
+### 表格规范（Table Format）
+
+**规则**: 所有表格必须使用 Markdown 格式，禁止截图或其他格式。
+
+**原因**: Markdown 表格可被版本控制追踪，支持搜索，易于维护。
+
+**验收标准**:
+- 使用标准 Markdown 表格语法
+- 表头必须清晰说明列含义
+- 复杂表格拆分为多个简单表格
+
+---
+
+## 产品治理（Product Governance）
+
+### 流程优化（Streamlined Flows）
+
+**规则**: 所有流程要尽可能短，减少用户操作步骤。
+
+**原因**: 每增加一步操作，流失率上升约10%。简化流程直接提升转化率和用户满意度。
+
+**验收标准**:
+- 核心流程不超过3步（特殊场景除外）
+- 每增加一步操作需说明必要性
+- 新功能上线前需评估操作步数
+
+---
+
+### 隐私与安全（Privacy & Security）**【不可协商】**
+
+**规则**: 功能必须符合当地法律法规，以用户的隐私和安全为最优先。
+
+**原因**: 这是法律底线和道德底线。违反隐私法规导致法律风险、用户信任崩溃、品牌受损。
+
+**强制要求**:
+- 收集用户数据前必须明确告知用途并获得同意
+- 敏感数据（如设备位置、健康数据）必须加密存储和传输
+- 不得将用户数据用于未声明的用途
+- 必须提供数据删除和导出功能（符合GDPR等法规）
+- 第三方SDK接入需评估隐私政策合规性
+
+**验收标准**:
+- 每个功能通过隐私影响评估（Privacy Impact Assessment）
+- 代码审查必须包含安全检查清单
+- 上线前通过安全合规审查
+
+---
+
+## 治理机制（Governance）
+
+### 宪章修订（Amendment Process）
+
+**流程**:
+1. 提出修订提案（说明原因和影响范围）
+2. 团队评审（至少3个工作日讨论期）
+3. 投票决定（需2/3成员同意）
+4. 更新宪章并同步相关模板
+
+**版本规则**:
+- **MAJOR（大版本）**: 删除或重新定义核心原则
+- **MINOR（小版本）**: 新增原则或扩展章节
+- **PATCH（补丁）**: 文字修正、示例优化
+
+---
+
+### 合规检查（Compliance Review）
+
+**规则**: 所有规格说明（spec.md）和实现计划（plan.md）必须通过宪章合规检查。
+
+**检查点**:
+- 是否面向新人编写？
+- 是否包含上下文摘要？
+- 需求是否包含三要素（是什么/为什么/怎么验收）？
+- 是否使用了空话？
+- 隐私安全是否符合要求？
+
+**验收标准**:
+- 每个 spec.md 包含宪章检查清单（checklist）
+- 不合规的文档必须修订后才能进入开发阶段
+
+---
+
+### 模板一致性（Template Consistency）
+
+**规则**: 宪章更新后，必须同步更新相关模板（spec-template.md, plan-template.md, tasks-template.md）。
+
+**验收标准**:
+- 宪章版本号与模板版本号同步更新
+- 模板注释中引用的原则编号保持正确
+- 更新日志记录模板变更内容
+
+---
+
+**版本**: 1.0.0 | **批准日期**: 2025-11-04 | **最后修订**: 2025-11-04
